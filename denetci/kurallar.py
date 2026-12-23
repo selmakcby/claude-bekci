@@ -32,7 +32,7 @@ ENJEKSIYON = {
 # ÇIKIŞ: dışarı gitmemesi gereken sırlar.
 SIR = {
     "Anthropic anahtarı": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{10,}"),
-    "OpenAI anahtarı": re.compile(r"\bsk-(proj-|svcacct-)?[A-Za-z0-9_-]{20,}"),
+    "OpenAI anahtarı": re.compile(r"\bsk-(?!ant-)(proj-|svcacct-)?[A-Za-z0-9_-]{20,}"),
     "GitHub token": re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})"),
     "AWS erişim anahtarı": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "Google anahtarı": re.compile(r"\bAIza[0-9A-Za-z_-]{30,}"),
