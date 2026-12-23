@@ -11,13 +11,14 @@ sırrı maskeleyip yeniden yazması istenir.
 Sözleşme: her zaman exit 0. Temizse hiçbir şey basmaz.
 """
 import json
+from pathlib import Path
 import sys
 
 try:
     from denetci.kurallar import SIR, SIZDIRMA, SOR, bul
     from denetci.kayit import yaz
 except ImportError:  # hook olarak doğrudan çalıştırıldığında
-    sys.path.insert(0, __file__.rsplit("/denetci/", 1)[0])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from denetci.kurallar import SIR, SIZDIRMA, SOR, bul
     from denetci.kayit import yaz
 
@@ -83,6 +84,10 @@ def karar(girdi):
 
 
 def main():
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
         girdi = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):

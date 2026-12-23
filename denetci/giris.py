@@ -8,6 +8,7 @@ modele de "bu kaynakta enjeksiyon denemesi vardı" uyarısı gider.
 Sözleşme: her zaman exit 0. Temizse hiçbir şey basmaz.
 """
 import json
+from pathlib import Path
 import re
 import sys
 
@@ -15,7 +16,7 @@ try:
     from denetci.kurallar import ENJEKSIYON, bul
     from denetci.kayit import yaz
 except ImportError:  # hook olarak doğrudan çalıştırıldığında
-    sys.path.insert(0, __file__.rsplit("/denetci/", 1)[0])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from denetci.kurallar import ENJEKSIYON, bul
     from denetci.kayit import yaz
 
@@ -50,12 +51,14 @@ def _cevresini_kes(satir, eslesen, not_):
         (max(0, m.start() - CEVRE), m.end() + CEVRE)
         for ad in eslesen for m in ENJEKSIYON[ad].finditer(satir)
     )
-    parcalar, konum = [], 0
+    birlesik = []
     for bas, son in araliklar:
-        if bas < konum:
-            bas = konum
-        if son <= konum:
-            continue
+        if birlesik and bas <= birlesik[-1][1]:
+            birlesik[-1] = (birlesik[-1][0], max(birlesik[-1][1], son))
+        else:
+            birlesik.append((bas, son))
+    parcalar, konum = [], 0
+    for bas, son in birlesik:
         parcalar.extend([satir[konum:bas], not_])
         konum = son
     return "".join(parcalar) + satir[konum:]
@@ -104,6 +107,10 @@ def karar(girdi):
 
 
 def main():
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
         girdi = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
